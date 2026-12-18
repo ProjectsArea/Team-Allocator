@@ -1,17 +1,14 @@
 /**
  * Team Allocation API — persists shared state to MongoDB.
  *
- * Replace MONGODB_URI below (or set the MONGODB_URI env var) with your real Atlas URL.
- * Example: mongodb+srv://USER:PASSWORD@cluster.mongodb.net/team_allocator
+ * Set MONGODB_URI in the environment (local .env / Netlify env vars). Never commit the URI.
+ * Example: mongodb+srv://USER:PASSWORD@cluster.mongodb.net/
  */
 const path = require("path");
 const express = require("express");
 const { MongoClient } = require("mongodb");
 
-// --- CONFIG (replace later; env MONGODB_URI wins if set) ---
-const MONGODB_URI =
-  process.env.MONGODB_URI ||
-  "mongodb+srv://aarthi_db_user:MongoDB2025@team.blevasb.mongodb.net/";
+const MONGODB_URI = process.env.MONGODB_URI;
 const DB_NAME = process.env.MONGODB_DB || "team_allocator";
 const DOC_ID = "shared";
 const TEAMS = 10;
@@ -149,10 +146,9 @@ app.get("*", (_req, res) => {
 });
 
 async function start() {
-  if (!MONGODB_URI || MONGODB_URI.includes("db_password")) {
-    console.warn(
-      "\n⚠  Replace the MongoDB URL (MONGODB_URI) with your real Atlas password before using.\n"
-    );
+  if (!MONGODB_URI) {
+    console.error("\nMissing MONGODB_URI. Set it in the environment, then restart.\n");
+    process.exit(1);
   }
   const client = new MongoClient(MONGODB_URI);
   await client.connect();
