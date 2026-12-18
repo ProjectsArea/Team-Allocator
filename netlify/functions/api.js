@@ -22,7 +22,7 @@ async function collection() {
 }
 
 function defaultState() {
-  return { _id: DOC_ID, size: 5, teams: {} };
+  return { _id: DOC_ID, size: 5, teams: {}, projects: {} };
 }
 
 async function getState(col) {
@@ -32,11 +32,16 @@ async function getState(col) {
     await col.insertOne(fresh);
     return fresh;
   }
+  if (!doc.projects) doc.projects = {};
   return doc;
 }
 
 function publicState(doc) {
-  return { size: doc.size, teams: doc.teams || {} };
+  return {
+    size: doc.size,
+    teams: doc.teams || {},
+    projects: doc.projects || {},
+  };
 }
 
 function json(status, body) {
@@ -50,7 +55,6 @@ function json(status, body) {
 function routeName(event) {
   const raw = event.path || "";
   const parts = raw.split("/").filter(Boolean);
-  // /.netlify/functions/api/state  OR  /api/state
   const i = parts.lastIndexOf("api");
   if (i >= 0 && parts[i + 1]) return parts[i + 1];
   return parts[parts.length - 1] || "";
@@ -66,6 +70,18 @@ function parseBody(event) {
   } catch {
     return {};
   }
+}
+
+function teamKey(team) {
+  return String(team);
+}
+
+function countOnTeam(map, team) {
+  let n = 0;
+  for (const id of Object.keys(map)) {
+    if (Number(map[id]) === team) n++;
+  }
+  return n;
 }
 
 exports.handler = async (event) => {
@@ -107,6 +123,7 @@ exports.handler = async (event) => {
       const body = parseBody(event);
       const sheet = String(body.sheet || "").trim();
       const team = parseInt(body.team, 10);
+      const project = String(body.project || "").trim();
       const ids = Array.isArray(body.ids)
         ? [...new Set(body.ids.map(String).filter(Boolean))]
         : [];
@@ -114,11 +131,14 @@ exports.handler = async (event) => {
       if (!sheet) return json(400, { error: "Missing sheet." });
       if (!(team >= 1 && team <= TEAMS)) return json(400, { error: "Invalid team." });
       if (!ids.length) return json(400, { error: "No students selected." });
+      if (!project) return json(400, { error: "Project title is required." });
 
       const doc = await getState(col);
       const size = doc.size || 5;
       const teams = { ...(doc.teams || {}) };
+      const projects = { ...(doc.projects || {}) };
       const map = { ...(teams[sheet] || {}) };
+      const sheetProjects = { ...(projects[sheet] || {}) };
 
       for (const id of ids) {
         if (map[id]) {
@@ -128,17 +148,20 @@ exports.handler = async (event) => {
         }
       }
 
-      let count = 0;
-      for (const id of Object.keys(map)) {
-        if (Number(map[id]) === team) count++;
-      }
-      if (count + ids.length > size) {
+      if (countOnTeam(map, team) + ids.length > size) {
         return json(409, { error: `Team ${team} does not have enough free spots.` });
       }
 
       for (const id of ids) map[id] = team;
       teams[sheet] = map;
-      await col.updateOne({ _id: DOC_ID }, { $set: { teams } }, { upsert: true });
+      sheetProjects[teamKey(team)] = project;
+      projects[sheet] = sheetProjects;
+
+      await col.updateOne(
+        { _id: DOC_ID },
+        { $set: { teams, projects } },
+        { upsert: true }
+      );
       return json(200, publicState(await getState(col)));
     }
 
@@ -154,10 +177,28 @@ exports.handler = async (event) => {
 
       const doc = await getState(col);
       const teams = { ...(doc.teams || {}) };
+      const projects = { ...(doc.projects || {}) };
       const map = { ...(teams[sheet] || {}) };
-      for (const id of ids) delete map[id];
+      const sheetProjects = { ...(projects[sheet] || {}) };
+      const touched = new Set();
+
+      for (const id of ids) {
+        const t = Number(map[id]);
+        if (t) touched.add(t);
+        delete map[id];
+      }
       teams[sheet] = map;
-      await col.updateOne({ _id: DOC_ID }, { $set: { teams } }, { upsert: true });
+
+      for (const t of touched) {
+        if (countOnTeam(map, t) === 0) delete sheetProjects[teamKey(t)];
+      }
+      projects[sheet] = sheetProjects;
+
+      await col.updateOne(
+        { _id: DOC_ID },
+        { $set: { teams, projects } },
+        { upsert: true }
+      );
       return json(200, publicState(await getState(col)));
     }
 

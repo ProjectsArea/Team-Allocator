@@ -2,8 +2,8 @@
  * Team Allocation API — persists shared state to MongoDB.
  *
  * Set MONGODB_URI in the environment (local .env / Netlify env vars). Never commit the URI.
- * Example: mongodb+srv://USER:PASSWORD@cluster.mongodb.net/
  */
+require("dotenv").config();
 const path = require("path");
 const express = require("express");
 const { MongoClient } = require("mongodb");
@@ -21,7 +21,7 @@ app.use(express.static(__dirname));
 let col;
 
 function defaultState() {
-  return { _id: DOC_ID, size: 5, teams: {} };
+  return { _id: DOC_ID, size: 5, teams: {}, projects: {} };
 }
 
 async function getState() {
@@ -31,15 +31,32 @@ async function getState() {
     await col.insertOne(fresh);
     return fresh;
   }
+  if (!doc.projects) doc.projects = {};
   return doc;
 }
 
 function publicState(doc) {
-  return { size: doc.size, teams: doc.teams || {} };
+  return {
+    size: doc.size,
+    teams: doc.teams || {},
+    projects: doc.projects || {},
+  };
 }
 
 function bad(res, status, error) {
   return res.status(status).json({ error });
+}
+
+function teamKey(team) {
+  return String(team);
+}
+
+function countOnTeam(map, team) {
+  let n = 0;
+  for (const id of Object.keys(map)) {
+    if (Number(map[id]) === team) n++;
+  }
+  return n;
 }
 
 app.get("/api/state", async (_req, res) => {
@@ -83,6 +100,7 @@ app.post("/api/assign", async (req, res) => {
   try {
     const sheet = String((req.body && req.body.sheet) || "").trim();
     const team = parseInt(req.body && req.body.team, 10);
+    const project = String((req.body && req.body.project) || "").trim();
     const ids = Array.isArray(req.body && req.body.ids)
       ? [...new Set(req.body.ids.map(String).filter(Boolean))]
       : [];
@@ -90,27 +108,33 @@ app.post("/api/assign", async (req, res) => {
     if (!sheet) return bad(res, 400, "Missing sheet.");
     if (!(team >= 1 && team <= TEAMS)) return bad(res, 400, "Invalid team.");
     if (!ids.length) return bad(res, 400, "No students selected.");
+    if (!project) return bad(res, 400, "Project title is required.");
 
     const doc = await getState();
     const size = doc.size || 5;
     const teams = { ...(doc.teams || {}) };
+    const projects = { ...(doc.projects || {}) };
     const map = { ...(teams[sheet] || {}) };
+    const sheetProjects = { ...(projects[sheet] || {}) };
 
     for (const id of ids) {
       if (map[id]) return bad(res, 409, "One or more students are already assigned. Refresh and try again.");
     }
 
-    let count = 0;
-    for (const id of Object.keys(map)) {
-      if (Number(map[id]) === team) count++;
-    }
-    if (count + ids.length > size) {
+    if (countOnTeam(map, team) + ids.length > size) {
       return bad(res, 409, `Team ${team} does not have enough free spots.`);
     }
 
     for (const id of ids) map[id] = team;
     teams[sheet] = map;
-    await col.updateOne({ _id: DOC_ID }, { $set: { teams } }, { upsert: true });
+    sheetProjects[teamKey(team)] = project;
+    projects[sheet] = sheetProjects;
+
+    await col.updateOne(
+      { _id: DOC_ID },
+      { $set: { teams, projects } },
+      { upsert: true }
+    );
     res.json(publicState(await getState()));
   } catch (e) {
     console.error(e);
@@ -130,10 +154,28 @@ app.post("/api/remove", async (req, res) => {
 
     const doc = await getState();
     const teams = { ...(doc.teams || {}) };
+    const projects = { ...(doc.projects || {}) };
     const map = { ...(teams[sheet] || {}) };
-    for (const id of ids) delete map[id];
+    const sheetProjects = { ...(projects[sheet] || {}) };
+    const touched = new Set();
+
+    for (const id of ids) {
+      const t = Number(map[id]);
+      if (t) touched.add(t);
+      delete map[id];
+    }
     teams[sheet] = map;
-    await col.updateOne({ _id: DOC_ID }, { $set: { teams } }, { upsert: true });
+
+    for (const t of touched) {
+      if (countOnTeam(map, t) === 0) delete sheetProjects[teamKey(t)];
+    }
+    projects[sheet] = sheetProjects;
+
+    await col.updateOne(
+      { _id: DOC_ID },
+      { $set: { teams, projects } },
+      { upsert: true }
+    );
     res.json(publicState(await getState()));
   } catch (e) {
     console.error(e);

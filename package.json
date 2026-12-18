@@ -9,6 +9,7 @@
     "dev": "node server.js"
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
     "express": "^4.21.2",
     "mongodb": "^6.12.0"
   }

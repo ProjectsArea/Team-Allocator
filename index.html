@@ -50,8 +50,8 @@
   .tab.on .bar{background:rgba(255,255,255,.2)}
   .tab.on .bar i{background:var(--sun)}
 
-  .grid{display:grid;grid-template-columns:1fr 350px;gap:20px;align-items:start}
-  .card{background:var(--card);border:2px solid var(--line);border-radius:20px}
+  .grid{display:grid;grid-template-columns:1fr minmax(320px,380px);gap:20px;align-items:start}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:visible}
 
   /* students */
   .toolbar{padding:14px;display:flex;gap:12px;align-items:center;border-bottom:2px solid var(--line)}
@@ -82,32 +82,61 @@
   .empty{padding:36px;text-align:center;color:var(--muted)}
 
   /* panel */
-  .panel{padding:20px;position:sticky;top:16px}
+  .panel{padding:20px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overflow-x:hidden;align-self:start}
   .panel h2{font-family:var(--display);font-weight:800;font-size:18px;margin:0 0 10px;letter-spacing:-.01em}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px;min-height:28px}
   .chip{background:var(--violet-soft);color:var(--ink2);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700}
   .none{color:var(--muted);font-size:14px}
   .note{font-size:13.5px;color:var(--muted);margin:0 0 12px}
-  .teams{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
-  .team{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;text-align:left;color:var(--ink);transition:transform .12s,border-color .12s}
+  .teams{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:4px;align-items:stretch}
+  .team.full{opacity:.55;cursor:not-allowed}
+  .team.full:hover{transform:none;border-color:var(--line)}
+  .team{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;text-align:left;color:var(--ink);transition:transform .12s,border-color .12s;display:flex;flex-direction:column;min-height:100%;height:100%}
   .team:hover{border-color:var(--tc);transform:translateY(-2px)}
   .team .num{font-family:var(--display);font-weight:800;font-size:30px;line-height:1;color:var(--tc)}
   .team .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+  .team .proj-line{font-size:12px;font-weight:700;color:var(--ink2);margin-top:6px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .team .proj-line.miss{font-weight:500;color:var(--muted)}
   .pips{display:flex;gap:5px;margin-top:10px}
   .pip{width:14px;height:14px;border-radius:50%;background:#e8e5f7}
   .pip.f{background:var(--tc)}
   .pip.n{background:#fff;border:2.5px dashed var(--tc);animation:pulse 1s ease-in-out infinite}
   @keyframes pulse{50%{transform:scale(1.3)}}
+  .team .who-list{margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--line);list-style:none;display:flex;flex-direction:column;gap:4px;flex:1}
+  .team .who-list li{font-size:12px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .team .who-empty{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex:1}
+  .team .cont{margin-top:12px;width:100%;border:0;border-radius:10px;padding:10px 12px;font-weight:700;font-size:14px;background:var(--sun);color:var(--ink);box-shadow:0 3px 0 #c9a21d}
+  .team .cont:hover{filter:brightness(1.03)}
   .team.on{background:var(--tc);border-color:var(--tc);color:#fff;transform:translateY(-2px)}
   .team.on .num{color:#fff}
   .team.on .lbl{color:rgba(255,255,255,.85)}
+  .team.on .proj-line{color:#fff}
+  .team.on .proj-line.miss{color:rgba(255,255,255,.75)}
   .team.on .pip{background:rgba(255,255,255,.3)}
   .team.on .pip.f{background:#fff}
   .team.on .pip.n{background:var(--sun);border-color:var(--sun)}
+  .team.on .who-list{border-top-color:rgba(255,255,255,.25)}
+  .team.on .who-empty{border-top-color:rgba(255,255,255,.25);color:rgba(255,255,255,.8)}
   .assign{width:100%;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:16px;color:#fff;background:var(--tc);box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .12s,box-shadow .12s}
   .assign:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
   .assign:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
   .assign:disabled{background:#d6d3ec;color:#8d8aae;box-shadow:none;cursor:not-allowed}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:13px;font-weight:700;color:var(--ink2)}
+  .field label em{font-style:normal;color:#c2255c;margin-left:2px}
+  .field input{border:2px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;background:var(--paper);outline:none}
+  .field input:focus{border-color:var(--violet);background:#fff}
+
+  /* assign modal */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(23,20,63,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:40;backdrop-filter:blur(3px)}
+  .modal{width:min(420px,100%);background:var(--card);border-radius:20px;border:2px solid var(--line);padding:22px 22px 18px;box-shadow:0 24px 60px rgba(23,20,63,.28);animation:pop .2s ease}
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal h2{font-family:var(--display);font-weight:800;font-size:22px;margin:0 0 6px;letter-spacing:-.02em}
+  .modal .msub{margin:0 0 16px;font-size:14px;color:var(--muted)}
+  .modal .macts{display:flex;gap:10px;margin-top:4px}
+  .modal .cancel{flex:0 0 auto;border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;font-weight:700;color:var(--ink)}
+  .modal .cancel:hover{border-color:var(--muted)}
+  .modal .assign{flex:1}
 
   /* admin */
   .back{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-right:6px}
@@ -124,6 +153,8 @@
   .ahead{display:flex;align-items:center;gap:10px}
   .ahead .num{font-family:var(--display);font-weight:800;font-size:28px;line-height:1;color:var(--tc)}
   .ahead .of{font-size:13px;color:var(--muted)}
+  .aproj{font-size:13px;font-weight:700;color:var(--ink2);margin:4px 0 0}
+  .aproj.miss{color:var(--muted);font-weight:500}
   .clr{margin-left:auto;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px;padding:4px}
   .clr:hover{color:#e03131}
   .acard .pips{margin:10px 0 8px}
@@ -184,12 +215,25 @@
         <h2>Choose a team</h2>
         <p class="note" id="teamNote"></p>
         <div class="teams" id="teams"></div>
-        <button class="assign" id="assignBtn" disabled>Assign to team</button>
       </aside>
     </div>
     <div id="adminView" hidden></div>
   </div>
 </main>
+<div class="modal-backdrop" id="assignModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">Assign to team</h2>
+    <p class="msub" id="modalSub"></p>
+    <div class="field">
+      <label for="projectTitle">Project title<em>*</em></label>
+      <input id="projectTitle" type="text" maxlength="120" placeholder="Enter the project title" autocomplete="off">
+    </div>
+    <div class="macts">
+      <button type="button" class="cancel" id="modalCancel">Cancel</button>
+      <button type="button" class="assign" id="assignBtn" disabled>Assign</button>
+    </div>
+  </div>
+</div>
 <div id="toast"><i></i><span></span></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
@@ -201,7 +245,7 @@ const COLORS = ["#6c47ff","#c2255c","#087f5b","#e8590c","#1c7ed6","#9c36b5","#5c
 const tcol = t => COLORS[(t - 1) % COLORS.length];
 
 let MAX = 5, admin = false, wb, batches = [], active = 0, selected = new Set(), query = "", chosenTeam = null;
-let lastSig = null, busy = false;
+let lastSig = null, busy = false, projectsBySheet = {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cellText = v => v == null ? "" : (typeof v === "object" ? (v.richText ? v.richText.map(t => t.text).join("") : v.result ?? v.text ?? "") : v);
@@ -227,10 +271,16 @@ function applyState(s){
   const sig = JSON.stringify(s), changed = sig !== lastSig; lastSig = sig;
   const size = parseInt(s.size, 10); MAX = size >= 1 && size <= 10 ? size : 5;
   const teams = s.teams || {};
+  projectsBySheet = s.projects || {};
   batches.forEach(b => { const m = teams[b.sheet] || {}; b.rows.forEach(r => { r.team = Number(m[r.id]) || null; }); });
   cur().rows.forEach(r => { if (r.team) selected.delete(r.id); });
   [...selected].slice(MAX).forEach(id => selected.delete(id));
   if (changed) render();
+}
+
+function projectOf(sheet, team){
+  const m = projectsBySheet[sheet] || {};
+  return String(m[String(team)] || m[team] || "").trim();
 }
 async function refresh(){ const s = await api("state"); applyState(s); setBanner(""); return s; }
 async function safeRefresh(){
@@ -301,11 +351,12 @@ const teamCount = t => cur().rows.filter(r => r.team === t).length;
 const initials = n => (n.replace(/[^A-Za-z\s]/g, " ").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("") || "?").toUpperCase();
 const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
-function availableTeams(){
-  const need = selected.size, out = [];
+function allTeams(){
+  const need = selected.size || 0, out = [];
   for (let t = 1; t <= TEAMS; t++){
     const c = teamCount(t);
-    if (c < MAX && c + need <= MAX) out.push({ t, c });
+    const fits = !need || (c < MAX && c + need <= MAX);
+    out.push({ t, c, fits });
   }
   return out;
 }
@@ -345,25 +396,65 @@ function renderPanel(){
   const names = cur().rows.filter(r => selected.has(r.id));
   $("chips").innerHTML = names.length ? names.map(r => `<span class="chip">${esc(r.name)}</span>`).join("") : `<span class="none">Nobody yet. Tick students on the left.</span>`;
 
-  const avail = availableTeams();
-  if (chosenTeam && !avail.some(a => a.t === chosenTeam)) chosenTeam = null;
-  $("teamNote").textContent = !selected.size ? "Teams with free spots will appear here."
-    : avail.length ? `Showing teams with room for ${selected.size}. Each team holds ${MAX}.` : "No team has enough free spots for this many students.";
-  $("teams").innerHTML = selected.size ? avail.map(a => {
-    const pips = Array.from({ length: MAX }, (_, i) => i < a.c ? "f" : (a.t === chosenTeam && i < a.c + selected.size ? "n" : "")).map(c => `<span class="pip ${c}"></span>`).join("");
-    return `<button class="team ${a.t === chosenTeam ? "on" : ""}" data-t="${a.t}" style="--tc:${tcol(a.t)}">
-      <div class="num">${a.t}</div><div class="lbl">Team ${a.t} · ${MAX - a.c} free</div><div class="pips">${pips}</div></button>`;
-  }).join("") : "";
+  const teams = allTeams();
+  if (chosenTeam){
+    const pick = teams.find(a => a.t === chosenTeam);
+    if (!pick || (selected.size && !pick.fits)) chosenTeam = null;
+  }
+  $("teamNote").textContent = !selected.size
+    ? `All ${TEAMS} teams · each holds ${MAX}. Tick students, pick a team, then Continue.`
+    : teams.some(a => a.fits)
+      ? `Pick a team with room for ${selected.size}, then Continue.`
+      : "No team has enough free spots for this many students.";
+
+  $("teams").innerHTML = teams.map(a => {
+    const members = cur().rows.filter(r => r.team === a.t);
+    const proj = projectOf(cur().sheet, a.t);
+    const on = a.t === chosenTeam;
+    const blocked = selected.size > 0 && !a.fits;
+    const pips = Array.from({ length: MAX }, (_, i) => i < a.c ? "f" : (on && !blocked && i < a.c + selected.size ? "n" : "")).map(c => `<span class="pip ${c}"></span>`).join("");
+    const who = members.length
+      ? `<ul class="who-list">${members.map(r => `<li title="${esc(r.name)}">${esc(r.name)}</li>`).join("")}</ul>`
+      : `<div class="who-empty">No one yet</div>`;
+    const cont = on && selected.size && a.fits ? `<button type="button" class="cont" data-act="continue">Continue</button>` : "";
+    return `<div class="team ${on ? "on" : ""} ${blocked ? "full" : ""}" data-t="${a.t}" data-ok="${a.fits ? "1" : "0"}" style="--tc:${tcol(a.t)}" role="button" tabindex="${blocked ? -1 : 0}" aria-pressed="${on}" aria-disabled="${blocked}">
+      <div class="num">${a.t}</div>
+      <div class="lbl">Team ${a.t} · ${MAX - a.c} free</div>
+      <div class="proj-line ${proj ? "" : "miss"}">${proj ? esc(proj) : "No project yet"}</div>
+      <div class="pips">${pips}</div>
+      ${who}${cont}
+    </div>`;
+  }).join("");
+}
+
+function syncAssignBtn(){
+  const project = $("projectTitle").value.trim();
   const ab = $("assignBtn");
-  ab.disabled = busy || !(selected.size && chosenTeam);
+  ab.disabled = busy || !(selected.size && chosenTeam && project);
   ab.style.setProperty("--tc", chosenTeam ? tcol(chosenTeam) : "#6c47ff");
-  ab.textContent = chosenTeam && selected.size ? `Assign ${selected.size} to Team ${chosenTeam}` : "Assign to team";
+  ab.textContent = chosenTeam && selected.size ? `Assign ${selected.size} to Team ${chosenTeam}` : "Assign";
+}
+
+function openAssignModal(){
+  if (!chosenTeam || !selected.size) return;
+  const existing = projectOf(cur().sheet, chosenTeam);
+  $("modalTitle").textContent = `Assign to Team ${chosenTeam}`;
+  $("modalSub").textContent = `Adding ${selected.size} student${selected.size > 1 ? "s" : ""}. Project title is required.`;
+  $("projectTitle").value = existing || "";
+  $("assignModal").hidden = false;
+  syncAssignBtn();
+  setTimeout(() => $("projectTitle").focus(), 30);
+}
+
+function closeAssignModal(){
+  $("assignModal").hidden = true;
 }
 
 $("tabs").addEventListener("click", e => {
   const b = e.target.closest(".tab"); if (!b) return;
   const i = +b.dataset.i; if (i === active) return;
   active = i; selected.clear(); chosenTeam = null; query = ""; $("search").value = "";
+  closeAssignModal();
   render();
 });
 $("search").addEventListener("input", e => { query = e.target.value; render(); });
@@ -373,23 +464,50 @@ $("list").addEventListener("change", e => {
   render();
 });
 $("teams").addEventListener("click", e => {
+  const cont = e.target.closest("[data-act=continue]");
+  if (cont){
+    e.stopPropagation();
+    openAssignModal();
+    return;
+  }
+  const b = e.target.closest(".team"); if (!b || b.dataset.ok === "0" && selected.size) return;
+  chosenTeam = +b.dataset.t;
+  renderPanel();
+});
+$("teams").addEventListener("keydown", e => {
   const b = e.target.closest(".team"); if (!b) return;
-  chosenTeam = +b.dataset.t; renderPanel();
+  if (e.key === "Enter" || e.key === " "){
+    e.preventDefault();
+    if (b.dataset.ok === "0" && selected.size) return;
+    chosenTeam = +b.dataset.t;
+    renderPanel();
+  }
+});
+$("projectTitle").addEventListener("input", syncAssignBtn);
+$("projectTitle").addEventListener("keydown", e => {
+  if (e.key === "Enter"){ e.preventDefault(); $("assignBtn").click(); }
+});
+$("modalCancel").addEventListener("click", closeAssignModal);
+$("assignModal").addEventListener("click", e => { if (e.target === $("assignModal")) closeAssignModal(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("assignModal").hidden) closeAssignModal();
 });
 
 $("assignBtn").addEventListener("click", async () => {
-  if (busy || !selected.size || !chosenTeam) return;
-  busy = true; $("assignBtn").disabled = true;
+  const project = $("projectTitle").value.trim();
+  if (busy || !selected.size || !chosenTeam || !project) return;
+  busy = true; syncAssignBtn();
   const sheet = cur().sheet, t = chosenTeam, ids = [...selected], btn = $("assignBtn");
   try{
-    await api("assign", { sheet, ids, team: t });      // the server checks everything before saving
+    await api("assign", { sheet, ids, team: t, project });
+    closeAssignModal();
     burst(tcol(t), btn);
-    selected.clear(); chosenTeam = null;
+    selected.clear(); chosenTeam = null; $("projectTitle").value = "";
     await refresh(); render();
     toast(`${ids.length} student${ids.length > 1 ? "s" : ""} added to Team ${t}`, tcol(t));
   }catch(e){
     fail(e);
-    if (e.status === 409) chosenTeam = null;
+    if (e.status === 409){ chosenTeam = null; closeAssignModal(); }
     try { await refresh(); } catch(x){}
   }
   finally{ busy = false; render(); }
@@ -423,7 +541,8 @@ const isAdminUrl = () => /\/admin\/?$/i.test(location.pathname) || /^#\/?admin\/
 
 function route(){
   admin = isAdminUrl();
-  selected.clear(); chosenTeam = null;
+  selected.clear(); chosenTeam = null; $("projectTitle").value = "";
+  closeAssignModal();
   $("studentView").hidden = admin; $("adminView").hidden = !admin;
   $("title").textContent = admin ? "Admin" : "Team Allocation";
   const back = $("back"); back.hidden = !admin;
@@ -439,11 +558,12 @@ const largestTeam = () => Math.max(0, ...batches.flatMap(b => Array.from({ lengt
 function renderAdmin(){
   const b = cur(), floor = Math.max(1, largestTeam());
   const cards = Array.from({ length: TEAMS }, (_, i) => {
-    const t = i + 1, ms = b.rows.filter(r => r.team === t);
+    const t = i + 1, ms = b.rows.filter(r => r.team === t), proj = projectOf(b.sheet, t);
     const pips = Array.from({ length: MAX }, (_, k) => `<span class="pip ${k < ms.length ? "f" : ""}"></span>`).join("");
     return `<section class="card acard" style="--tc:${tcol(t)}">
       <div class="ahead"><span class="num">${t}</span><span class="of">Team ${t} · ${ms.length}/${MAX}</span>
         ${ms.length ? `<button class="clr" data-act="clear" data-t="${t}">Clear team</button>` : ""}</div>
+      <p class="aproj ${proj ? "" : "miss"}">${proj ? esc(proj) : "No project yet"}</p>
       <div class="pips">${pips}</div>
       ${ms.length ? ms.map(r => `<div class="mem"><span class="who"><span class="nm">${esc(r.name)}</span><span class="id">${esc(r.id)}</span></span>
         <button class="rm" data-act="remove" data-id="${esc(r.id)}" aria-label="Remove ${esc(r.name)} from Team ${t}">Remove</button></div>`).join("")
