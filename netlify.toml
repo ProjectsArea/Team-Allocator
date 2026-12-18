@@ -1,0 +1,17 @@
+[build]
+  publish = "."
+  command = "npm install"
+  functions = "netlify/functions"
+
+# Frontend /api/* → serverless function
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+# Admin page uses the same SPA
+[[redirects]]
+  from = "/admin"
+  to = "/index.html"
+  status = 200
