@@ -519,10 +519,18 @@ $("downloadBtn").addEventListener("click", async () => {
     try { await refresh(); } catch(e){}
     batches.forEach(b => {
       const ws = wb.getWorksheet(b.sheet), map = new Map(b.rows.map(r => [r.id, r.team]));
+      const header = ws.getRow(1);
+      header.getCell(5).value = "Project Title";
+      header.getCell(5).style = { ...header.getCell(4).style };
+      ws.getColumn(5).width = 40;
       ws.eachRow((row, n) => {
         if (n === 1) return;
         const id = String(cellText(row.getCell(3).value)).trim();
-        if (map.has(id)) row.getCell(4).value = map.get(id) || null;
+        if (!map.has(id)) return;
+        const team = map.get(id) || null;
+        row.getCell(4).value = team;
+        row.getCell(5).value = team ? (projectOf(b.sheet, team) || null) : null;
+        if (row.getCell(4).style) row.getCell(5).style = { ...row.getCell(4).style };
       });
     });
     const buf = await wb.xlsx.writeBuffer();
